@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sorteo Campeones · UEFA Style</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:    #020b1a;
+  --panel: #071528cc;
+  --mid:   #0d2d6b;
+  --gold:  #c9a84c;
+  --goldl: #f0d080;
+  --cyan:  #00d4ff;
+  --cyanD: #00a8cc33;
+  --white: #e8f0ff;
+  --gray:  #5a7090;
+  --red:   #ff4466;
+  --green: #00e676;
+  --r:10px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.5}
+
+.bg-stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.9;transform:scale(1.5)}}
+.bg-glow{position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 50% -10%,#0d2d6b88 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 80% 110%,#00d4ff14 0%,transparent 60%);pointer-events:none;z-index:0}
+
+.hdr{position:relative;z-index:1;text-align:center;padding:2.5rem 1rem 1.5rem}
+.trophy{font-size:3.2rem;display:block;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 16px #c9a84c99)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+h1.title{font-family:'Rajdhani',sans-serif;font-size:clamp(1.8rem,6vw,3.5rem);font-weight:700;letter-spacing:.18em;background:linear-gradient(135deg,var(--gold),var(--goldl),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:.3rem}
+.subtitle{font-size:.72rem;letter-spacing:.28em;color:var(--cyan);opacity:.8;margin-top:.3rem}
+.hdr-line{width:180px;height:2px;margin:1.2rem auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 1rem 4rem;display:flex;flex-direction:column;gap:1.8rem}
+
+.panel{background:var(--panel);backdrop-filter:blur(12px);border:1px solid #0d2d6b88;border-radius:var(--r);padding:1.8rem;box-shadow:0 0 40px #00d4ff12,0 4px 24px #00000080}
+.ptitle{font-family:'Rajdhani',sans-serif;font-size:1.2rem;letter-spacing:.2em;color:var(--gold);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
+.ptitle::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold)44,transparent);margin-left:.8rem}
+
+.irow{display:flex;gap:.6rem}
+.tinput{flex:1;background:#0a1f4499;border:1px solid var(--mid);border-radius:var(--r);color:var(--white);font-family:'Exo 2',sans-serif;font-size:1rem;padding:.65rem 1rem;outline:none;transition:.3s}
+.tinput::placeholder{color:var(--gray)}
+.tinput:focus{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyanD)}
+
+.btn{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.88rem;letter-spacing:.1em;padding:.65rem 1.1rem;border:none;border-radius:var(--r);cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-add{background:linear-gradient(135deg,var(--mid),#1648a0);color:var(--cyan);border:1px solid var(--cyanD)}
+.btn-add:hover:not(:disabled){box-shadow:0 0 14px var(--cyanD);filter:brightness(1.2)}
+.btn-draw{background:linear-gradient(135deg,#7a5400,var(--gold));color:#0d0d0d;font-size:.95rem;padding:.8rem 1.8rem;letter-spacing:.14em}
+.btn-draw:hover:not(:disabled){box-shadow:0 0 22px #c9a84c55;filter:brightness(1.1)}
+.btn-clear{background:#1a0a0a99;color:var(--red);border:1px solid #ff446633}
+.btn-next{background:linear-gradient(135deg,#00405a,#006a88);color:var(--cyan);border:1px solid var(--cyanD);font-size:.95rem;padding:.8rem 2rem}
+.btn-next:hover{box-shadow:0 0 18px var(--cyanD)}
+.arow{display:flex;gap:.7rem;margin-top:1rem;flex-wrap:wrap;align-items:center}
+
+.vbtn{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.8rem;letter-spacing:.08em;padding:.42rem .9rem;border-radius:var(--r);cursor:pointer;transition:.2s;border:none}
+.vbtn.on{background:linear-gradient(135deg,#00402299,#006633aa);color:var(--green);border:1px solid #00e676aa;box-shadow:0 0 10px #00e67622}
+.vbtn.off{background:#1a1a1a99;color:var(--gray);border:1px solid #44444444}
+
+.plist{list-style:none;margin-top:1rem;display:flex;flex-wrap:wrap;gap:.45rem}
+.ptag{display:flex;align-items:center;gap:.4rem;background:#0d2d6b55;border:1px solid var(--mid);border-radius:6px;padding:.3rem .7rem;font-size:.85rem;animation:popIn .22s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.ptag span{color:var(--white)}
+.xbtn{background:none;border:none;color:var(--gray);cursor:pointer;font-size:.75rem;padding:0 .1rem;transition:.2s}
+.xbtn:hover{color:var(--red)}
+.cbadge{margin-top:.7rem;font-size:.75rem;letter-spacing:.12em;color:var(--cyan);opacity:.7}
+
+/* ANIMACION BOLAS */
+.draw-anim{display:none;flex-direction:column;align-items:center;gap:1.2rem;padding:2rem 1rem;position:relative;z-index:1}
+.draw-anim.on{display:flex}
+.balls{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;min-height:70px}
+.ball{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.7rem;text-align:center;line-height:1.1;padding:.2rem;color:#fff;border:2px solid rgba(255,255,255,.2);text-shadow:0 1px 3px #0008;word-break:break-all;animation:spin .7s linear infinite,glow 1.2s ease-in-out infinite alternate}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes glow{from{box-shadow:0 0 6px #0004}to{box-shadow:0 0 22px currentColor,0 0 6px #0003}}
+.ball.speaking{animation:spin .25s linear infinite,speak .35s ease-in-out infinite alternate!important;border-color:#fff!important;z-index:2}
+@keyframes speak{from{transform:scale(1.05);box-shadow:0 0 18px #fff9}to{transform:scale(1.3);box-shadow:0 0 36px #fffd}}
+.dstatus{font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:.2em;color:var(--cyan);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* RESULTADOS */
+.rnd-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;flex-wrap:wrap;gap:.5rem}
+.rbadge{font-family:'Rajdhani',sans-serif;font-size:.75rem;letter-spacing:.2em;border:1px solid var(--cyan);color:var(--cyan);padding:.2rem .75rem;border-radius:20px;background:var(--cyanD)}
+
+/* BRACKET */
+.bracket-wrap{overflow-x:auto;padding-bottom:.8rem}
+.bracket{display:flex;align-items:flex-start;min-width:min-content;gap:0}
+
+.round-col{display:flex;flex-direction:column;align-items:stretch;min-width:162px}
+.round-col-title{font-family:'Rajdhani',sans-serif;font-size:.66rem;letter-spacing:.18em;color:var(--gold);margin-bottom:.75rem;text-align:center;opacity:.85}
+.matches-col{display:flex;flex-direction:column;gap:.55rem;flex:1}
+
+/* Conector entre columnas */
+.conn{width:28px;display:flex;flex-direction:column;justify-content:space-around;align-self:stretch;padding-top:1.5rem}
+.conn-line{flex:1;border-left:1px solid var(--cyan)33;border-bottom:1px solid var(--cyan)33;margin-left:14px;border-radius:0 0 0 4px}
+.conn-line:last-child{border-bottom:none;border-left:1px solid var(--cyan)33;border-top:1px solid var(--cyan)33;border-radius:4px 0 0 0}
+
+/* Tarjeta de match en bracket */
+.bcard{background:linear-gradient(135deg,#0a1f4490,#06121e90);border:1px solid var(--mid);border-radius:8px;overflow:hidden;transition:border-color .2s}
+.bcard.pending:hover{border-color:var(--cyan)55}
+.bcard.bye-card{border-color:var(--gold)44}
+
+.bteam{display:flex;align-items:center;justify-content:space-between;padding:.4rem .65rem;gap:.4rem;transition:.2s;user-select:none}
+.bcard.pending .bteam{cursor:pointer}
+.bcard.pending .bteam:hover{background:#00d4ff09}
+.bname{font-size:.8rem;color:var(--white);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.2s}
+.bscore{font-family:'Rajdhani',sans-serif;font-size:.72rem;min-width:18px;text-align:center;color:var(--gray)}
+
+/* Estados ganador / eliminado */
+.bteam.winner{background:linear-gradient(90deg,#c9a84c18,#c9a84c06);border-left:3px solid var(--gold)}
+.bteam.winner .bname{color:var(--goldl);font-weight:700}
+.bteam.winner .bscore{color:var(--gold)}
+.bteam.elim{opacity:.35}
+.bteam.elim .bname{text-decoration:line-through;color:var(--gray)}
+
+.bdiv{height:1px;background:var(--mid)}
+.bbye{font-size:.6rem;letter-spacing:.14em;color:var(--gold);padding:.22rem .65rem;opacity:.75}
+
+.sel-hint{font-size:.72rem;color:var(--gray);letter-spacing:.07em;margin-top:.9rem;text-align:center;opacity:.8}
+.next-row{margin-top:1.4rem;text-align:center}
+
+/* CAMPEON */
+.champ{text-align:center;padding:1.8rem 0;animation:champIn .8s ease}
+@keyframes champIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.ctrophy{font-size:4.5rem;display:block;animation:float 2.5s ease-in-out infinite,cglow 1.5s ease-in-out infinite alternate}
+@keyframes cglow{from{filter:drop-shadow(0 0 12px #c9a84c88)}to{filter:drop-shadow(0 0 32px #c9a84ccc)}}
+.ctitle{font-family:'Rajdhani',sans-serif;font-size:2.2rem;letter-spacing:.3em;background:linear-gradient(135deg,var(--gold),var(--goldl),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:.7rem}
+.cname{font-size:1.5rem;font-weight:600;color:var(--white);margin-top:.4rem;letter-spacing:.04em}
+
+footer{position:relative;z-index:1;text-align:center;padding:1.5rem 1rem 2.5rem;font-size:.6rem;letter-spacing:.25em;color:var(--gray);opacity:.45}
+
+.hidden{display:none!important}
+@keyframes cardReveal{
+  0%  {opacity:0;transform:translateY(18px) scale(.92)}
+  60% {opacity:1;transform:translateY(-3px) scale(1.02)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.bcard.reveal{animation:cardReveal .45s cubic-bezier(.22,1,.36,1) both}
+.bcard.active-narrate{border-color:var(--cyan)!important;box-shadow:0 0 18px var(--cyan)55}
+.bcard.hidden-card{opacity:0;pointer-events:none}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+@media(max-width:520px){
+  .panel{padding:1.2rem .9rem}
+  .irow,.arow{flex-direction:column}
+  .btn-draw,.btn-next,.btn-clear,.vbtn{width:100%}
+  .round-col{min-width:138px}
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--mid);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="bg-stars" id="bgStars"></div>
+<div class="bg-glow"></div>
+
+<header class="hdr">
+  <span class="trophy">🏆</span>
+  <h1 class="title">SORTEO DE CAMPEONES</h1>
+  <p class="subtitle">UEFA CHAMPIONS LEAGUE · DRAW SIMULATOR</p>
+  <div class="hdr-line"></div>
+</header>
+
+<main class="wrap">
+
+  <!-- PARTICIPANTES -->
+  <section class="panel" id="secInput">
+    <h2 class="ptitle">⚽ PARTICIPANTES</h2>
+    <div class="irow">
+      <input type="text" id="nameInput" class="tinput"
+        placeholder="Nombre del equipo o jugador..." maxlength="40" autocomplete="off"/>
+      <button class="btn btn-add" id="btnAdd">+ AGREGAR</button>
+    </div>
+    <ul class="plist" id="pList"></ul>
+    <div class="cbadge" id="cBadge">0 participantes</div>
+    <div class="arow">
+      <button class="btn btn-clear" id="btnClear">✕ LIMPIAR</button>
+      <button class="btn btn-draw" id="btnDraw" disabled>🎲 REALIZAR SORTEO</button>
+      <button class="vbtn on" id="btnVoice">🔊 VOZ ON</button>
+    </div>
+  </section>
+
+  <!-- ANIMACIÓN BOLAS -->
+  <section class="draw-anim" id="drawAnim">
+    <div class="balls" id="ballsWrap"></div>
+    <p class="dstatus" id="dStatus">Preparando sorteo...</p>
+  </section>
+
+  <!-- BRACKET + RESULTADOS -->
+  <section class="panel hidden" id="secResults">
+    <div class="rnd-hdr">
+      <h2 class="ptitle" id="rTitle">RONDA 1</h2>
+      <span class="rbadge" id="rBadge">OCTAVOS</span>
+    </div>
+
+    <div class="bracket-wrap">
+      <div class="bracket" id="bracketEl"></div>
+    </div>
+
+    <p class="sel-hint hidden" id="selHint">👆 Toca el nombre del GANADOR en cada llave para avanzar</p>
+
+    <div class="next-row hidden" id="nextRow">
+      <button class="btn btn-next" id="btnNext">⏭ SIGUIENTE RONDA</button>
+    </div>
+
+    <div class="champ hidden" id="champEl">
+      <span class="ctrophy">🏆</span>
+      <h2 class="ctitle">¡CAMPEÓN!</h2>
+      <p class="cname" id="champName"></p>
+      <button class="btn btn-draw" id="btnReset" style="margin-top:1.8rem">🔄 NUEVO TORNEO</button>
+    </div>
+  </section>
+
+</main>
+
+<footer><p>DRAW SIMULATOR · CHAMPIONS LEAGUE STYLE · WEB SPEECH API · PURE JS</p></footer>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════
+   ESTADO GLOBAL
+══════════════════════════════════════════════════ */
+const S = {
+  participants:    [],   // nombres ingresados
+  rounds:          [],   // historial [{matchups:[...]}]
+  currentMatchups: [],   // matchups de la ronda activa
+  roundNum:        0,
+  voiceOn:         true,
+  busy:            false // bloquea acciones durante animación
+};
+
+/* ══════════════════════════════════════════════════
+   DOM
+══════════════════════════════════════════════════ */
+const $  = id => document.getElementById(id);
+const nameInput  = $('nameInput');
+const btnAdd     = $('btnAdd');
+const btnClear   = $('btnClear');
+const btnDraw    = $('btnDraw');
+const btnVoice   = $('btnVoice');
+const pList      = $('pList');
+const cBadge     = $('cBadge');
+const drawAnim   = $('drawAnim');
+const ballsWrap  = $('ballsWrap');
+const dStatus    = $('dStatus');
+const secResults = $('secResults');
+const bracketEl  = $('bracketEl');
+const rTitle     = $('rTitle');
+const rBadge     = $('rBadge');
+const selHint    = $('selHint');
+const nextRow    = $('nextRow');
+const btnNext    = $('btnNext');
+const champEl    = $('champEl');
+const champName  = $('champName');
+const btnReset   = $('btnReset');
+
+const COLORS = [
+  '#1a3a8f','#0d5ea8','#0a7abf','#005f99','#1a6b3c',
+  '#7a1a2e','#5a2d82','#7a4a00','#0a4a6b','#2a5a00',
+  '#6b2a00','#3a006b','#006644','#8a3300','#004488'
+];
+
+/* ══════════════════════════════════════════════════
+   ESTRELLAS
+══════════════════════════════════════════════════ */
+(function(){
+  const c=$('bgStars');
+  for(let i=0;i<130;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2.4+.4;
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--d:${(Math.random()*3+2).toFixed(1)}s;--dl:${(Math.random()*4).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+})();
+
+/* ══════════════════════════════════════════════════
+   AUDIO SINTÉTICO (Web Audio API)
+══════════════════════════════════════════════════ */
+let actx=null;
+function getCtx(){
+  if(!actx) try{actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  return actx;
+}
+function beep(f=440,d=.12,t='sine',g=.16){
+  const c=getCtx();if(!c)return;
+  const o=c.createOscillator(),a=c.createGain();
+  o.type=t;o.frequency.setValueAtTime(f,c.currentTime);
+  a.gain.setValueAtTime(g,c.currentTime);
+  a.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);
+  o.connect(a);a.connect(c.destination);
+  o.start(c.currentTime);o.stop(c.currentTime+d);
+}
+function fanfare(){
+  [523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',.22),i*130));
+}
+function whoosh(){
+  const c=getCtx();if(!c)return;
+  const buf=c.createBuffer(1,c.sampleRate*.2,c.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),a=c.createGain();
+  s.buffer=buf;f.type='bandpass';
+  f.frequency.setValueAtTime(700,c.currentTime);
+  f.frequency.exponentialRampToValueAtTime(200,c.currentTime+.2);
+  a.gain.setValueAtTime(.1,c.currentTime);
+  a.gain.exponentialRampToValueAtTime(.001,c.currentTime+.2);
+  s.connect(f);f.connect(a);a.connect(c.destination);s.start();
+}
+
+/* ══════════════════════════════════════════════════
+   VOZ — Web Speech API
+   Comprobación segura: si el navegador no soporta
+   speechSynthesis, todo resuelve sin crash.
+══════════════════════════════════════════════════ */
+const synth = (typeof window !== 'undefined' && 'speechSynthesis' in window)
+              ? window.speechSynthesis : null;
+let esVoice = null;
+
+function loadVoices(){
+  if(!synth) return;
+  try {
+    const vs = synth.getVoices();
+    esVoice = vs.find(v=>v.lang==='es-MX')
+             ||vs.find(v=>v.lang==='es-ES')
+             ||vs.find(v=>v.lang.startsWith('es'))
+             ||vs[0]||null;
+  } catch(e){ esVoice=null; }
+}
+loadVoices();
+if(synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+// Chrome carga voces de forma asíncrona — reintentos
+setTimeout(loadVoices, 500);
+setTimeout(loadVoices, 1500);
+
+function speak(text, rate=0.9, pitch=1.05){
+  return new Promise(res=>{
+    if(!S.voiceOn || !synth || !text){ res(); return; }
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if(esVoice) u.voice = esVoice;
+      u.lang   = esVoice ? esVoice.lang : 'es-ES';
+      u.rate   = rate;
+      u.pitch  = pitch;
+      u.volume = 1;
+      u.onend  = ()=> res();
+      u.onerror= ()=> res();
+      synth.speak(u);
+      // Seguro de tiempo: si en 8s no termina, sigue igual
+      setTimeout(res, 8000);
+    } catch(e){ res(); }
+  });
+}
+
+/* Narra los nombres uno a uno resaltando su bola */
+async function narrateNames(names){
+  if(!S.voiceOn) return;
+  await speak('Los participantes del sorteo son...',1,1.1);
+  const balls=ballsWrap.querySelectorAll('.ball');
+  for(let i=0;i<names.length;i++){
+    if(balls[i]) balls[i].classList.add('speaking');
+    await speak(names[i],0.85,1.05);
+    if(balls[i]) balls[i].classList.remove('speaking');
+    await wait(100);
+  }
+}
+
+/* Narra los enfrentamientos UNO A UNO mientras las llaves
+   aparecen en pantalla en tiempo real. */
+async function narrateMatchups(matchups){
+  await speak('Los enfrentamientos de esta ronda son...',1,1.1);
+  for(let i=0;i<matchups.length;i++){
+    const m=matchups[i];
+
+    // 1. Revelar la tarjeta SIEMPRE (con o sin voz)
+    revealCard(i);
+
+    // 2. Hablar el nombre del enfrentamiento (si voz activa)
+    if(m.isBye){
+      await speak(`${m.teamA} pasa automáticamente`,0.88,1);
+    } else {
+      await speak(`Llave ${i+1}: ${m.teamA}... contra... ${m.teamB}`,0.85,1.05);
+    }
+
+    // 3. Si la voz está apagada, esperar un momento entre tarjetas
+    if(!S.voiceOn) await wait(500);
+
+    // 4. Quitar resaltado
+    dimCard(i);
+    await wait(150);
+  }
+}
+
+/* Muestra e ilumina la tarjeta de la llave índice i */
+function revealCard(i){
+  // Buscar solo en la última round-col (ronda actual)
+  const cols = bracketEl.querySelectorAll('.round-col');
+  const lastCol = cols[cols.length - 1];
+  if(!lastCol) return;
+  const cards = lastCol.querySelectorAll('.bcard');
+  if(!cards[i]) return;
+  // Quitar hidden-card ANTES de animar para que sea visible
+  cards[i].classList.remove('hidden-card');
+  // Forzar reflow para que la animación arranque desde cero
+  void cards[i].offsetWidth;
+  cards[i].classList.add('reveal','active-narrate');
+  cards[i].scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* Quita el resaltado de narración */
+function dimCard(i){
+  const cols = bracketEl.querySelectorAll('.round-col');
+  const lastCol = cols[cols.length - 1];
+  if(!lastCol) return;
+  const cards = lastCol.querySelectorAll('.bcard');
+  if(cards[i]) cards[i].classList.remove('active-narrate');
+}
+
+async function narrateChampion(name){
+  if(!S.voiceOn) return;
+  await wait(500);
+  await speak(`¡¡Felicitaciones!! El gran campeón es... ${name}!!!`,0.8,1.15);
+}
+
+/* ══════════════════════════════════════════════════
+   PARTICIPANTES
+══════════════════════════════════════════════════ */
+function addParticipant(name){
+  name=name.trim();
+  if(!name)return;
+  if(S.participants.includes(name)){shake(nameInput);return;}
+  S.participants.push(name);
+  renderPList();
+  beep(440,.08,'sine',.1);
+}
+function removePart(i){
+  S.participants.splice(i,1);
+  renderPList();
+}
+function renderPList(){
+  pList.innerHTML='';
+  S.participants.forEach((n,i)=>{
+    const li=document.createElement('li');
+    li.className='ptag';
+    li.innerHTML=`<span>${esc(n)}</span><button class="xbtn">✕</button>`;
+    li.querySelector('.xbtn').onclick=()=>removePart(i);
+    pList.appendChild(li);
+  });
+  const n=S.participants.length;
+  cBadge.textContent=`${n} participante${n!==1?'s':''}`;
+  btnDraw.disabled=n<2;
+}
+
+/* ══════════════════════════════════════════════════
+   FISHER-YATES SHUFFLE
+   Mezcla aleatoria sin sesgo.
+══════════════════════════════════════════════════ */
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* ══════════════════════════════════════════════════
+   GENERAR MATCHUPS
+   Par → A vs B. Impar → último recibe BYE.
+══════════════════════════════════════════════════ */
+function buildMatchups(players){
+  const out=[];
+  for(let i=0;i<players.length;i+=2){
+    if(i+1<players.length){
+      out.push({teamA:players[i],teamB:players[i+1],isBye:false,winner:null});
+    } else {
+      // CASO IMPAR: jugador solo → pasa automáticamente
+      out.push({teamA:players[i],teamB:null,isBye:true,winner:players[i]});
+    }
+  }
+  return out;
+}
+
+/* ══════════════════════════════════════════════════
+   ANIMACIÓN DE BOLAS
+══════════════════════════════════════════════════ */
+async function runAnimation(names){
+  drawAnim.classList.add('on');
+  ballsWrap.innerHTML='';
+  secResults.classList.add('hidden');
+
+  names.forEach((n,i)=>{
+    const b=document.createElement('div');
+    b.className='ball';
+    b.textContent=n.length>8?n.slice(0,7)+'…':n;
+    b.style.background=COLORS[i%COLORS.length];
+    b.style.animationDelay=`${(i*.07).toFixed(2)}s`;
+    ballsWrap.appendChild(b);
+  });
+
+  // Narrar nombres resaltando cada bola
+  dStatus.textContent='Conociendo a los participantes...';
+  await narrateNames(names);
+
+  dStatus.textContent='Mezclando el bombo...';
+  await speak('Realizando el sorteo...',1,1.1);
+  await wait(700);
+
+  dStatus.textContent='Definiendo enfrentamientos...';
+  beep(660,.12,'triangle',.15);
+  await wait(500);
+
+  dStatus.textContent='¡Sorteo completado!';
+  beep(880,.15,'triangle',.18);
+  await wait(400);
+
+  drawAnim.classList.remove('on');
+}
+
+/* ══════════════════════════════════════════════════
+   BRACKET VISUAL
+   Muestra TODAS las rondas (historial + actual).
+   Ganador → borde dorado ✔ | Eliminado → tachado ✘
+══════════════════════════════════════════════════ */
+function renderBracket(hideCards=false){
+  bracketEl.innerHTML='';
+
+  // Todas las rondas: históricas + la actual
+  const allRounds=[...S.rounds,{matchups:S.currentMatchups}];
+  const total=allRounds.length;
+
+  allRounds.forEach((rnd,ri)=>{
+
+    // Conector visual entre columnas
+    if(ri>0){
+      const conn=document.createElement('div');
+      conn.className='conn';
+      // Un segmento de línea por cada match de la ronda anterior
+      const prevCount=allRounds[ri-1].matchups.length;
+      for(let k=0;k<prevCount;k++){
+        const line=document.createElement('div');
+        line.className='conn-line';
+        conn.appendChild(line);
+      }
+      bracketEl.appendChild(conn);
+    }
+
+    // Columna de ronda
+    const col=document.createElement('div');
+    col.className='round-col';
+
+    const title=document.createElement('div');
+    title.className='round-col-title';
+    title.textContent=roundLabel(ri+1,total);
+    col.appendChild(title);
+
+    const matchesDiv=document.createElement('div');
+    matchesDiv.className='matches-col';
+
+    const isCurrent=(ri===total-1);
+
+    rnd.matchups.forEach((m,mi)=>{
+      const card=document.createElement('div');
+      card.className='bcard'
+        +(m.isBye?' bye-card':'')
+        +(isCurrent&&!m.winner?' pending':'');
+
+      if(m.isBye){
+        // BYE: pasa solo, siempre mostrado como ganador
+        card.innerHTML=`
+          <div class="bteam winner">
+            <span class="bname">⭐ ${esc(m.teamA)}</span>
+            <span class="bscore">✔</span>
+          </div>
+          <div class="bbye">PASA AUTOMÁTICAMENTE</div>`;
+
+      } else {
+        const wA=m.winner===m.teamA;
+        const wB=m.winner===m.teamB;
+        const done=!!m.winner;
+
+        card.innerHTML=`
+          <div class="bteam ${done?(wA?'winner':'elim'):''}" data-mi="${mi}" data-t="A">
+            <span class="bname">${esc(m.teamA)}</span>
+            <span class="bscore">${done?(wA?'✔':'✘'):''}</span>
+          </div>
+          <div class="bdiv"></div>
+          <div class="bteam ${done?(wB?'winner':'elim'):''}" data-mi="${mi}" data-t="B">
+            <span class="bname">${esc(m.teamB)}</span>
+            <span class="bscore">${done?(wB?'✔':'✘'):''}</span>
+          </div>`;
+
+        // Solo la ronda actual sin ganador es clickeable
+        if(isCurrent&&!done){
+          card.querySelectorAll('.bteam').forEach(row=>{
+            row.addEventListener('click',()=>{
+              m.winner=row.dataset.t==='A'?m.teamA:m.teamB;
+              beep(520,.1,'triangle',.12);
+              whoosh();
+              renderBracket();
+              checkAllPicked();
+            });
+          });
+        }
+      }
+
+      // Si hideCards=true, ocultar la tarjeta; se revelará al narrar
+      if(hideCards) card.classList.add('hidden-card');
+      matchesDiv.appendChild(card);
+    });
+
+    col.appendChild(matchesDiv);
+    bracketEl.appendChild(col);
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   NOMBRE DE RONDA
+══════════════════════════════════════════════════ */
+function roundLabel(num,total){
+  const fromEnd=total-num;
+  if(fromEnd===0)return'FINAL';
+  if(fromEnd===1)return'SEMIFINAL';
+  if(fromEnd===2)return'CUARTOS';
+  if(fromEnd===3)return'OCTAVOS';
+  return`RONDA ${num}`;
+}
+function roundBadge(matchCount){
+  if(matchCount<=1)return'GRAN FINAL';
+  if(matchCount<=2)return'SEMIFINAL';
+  if(matchCount<=4)return'CUARTOS DE FINAL';
+  if(matchCount<=8)return'OCTAVOS DE FINAL';
+  return'FASE DE GRUPOS';
+}
+
+/* ══════════════════════════════════════════════════
+   VERIFICAR SI TODOS ELIGIERON
+══════════════════════════════════════════════════ */
+function checkAllPicked(){
+  const all=S.currentMatchups.every(m=>m.winner);
+  nextRow.classList.toggle('hidden',!all);
+  if(all) selHint.classList.add('hidden');
+}
+
+/* ══════════════════════════════════════════════════
+   SIGUIENTE RONDA
+══════════════════════════════════════════════════ */
+async function nextRound(){
+  if(S.busy)return;
+  const winners=S.currentMatchups.map(m=>m.winner).filter(Boolean);
+  // Guardar ronda actual en historial (copia profunda)
+  S.rounds.push({matchups:S.currentMatchups.map(m=>({...m}))});
+  nextRow.classList.add('hidden');
+  selHint.classList.add('hidden');
+
+  if(winners.length===1){
+    showChampion(winners[0]);
+    return;
+  }
+  await startDraw(winners);
+}
+
+/* ══════════════════════════════════════════════════
+   CAMPEÓN
+══════════════════════════════════════════════════ */
+async function showChampion(name){
+  champName.textContent=name;
+  champEl.classList.remove('hidden');
+  selHint.classList.add('hidden');
+  nextRow.classList.add('hidden');
+  fanfare();
+  await narrateChampion(name);
+}
+
+/* ══════════════════════════════════════════════════
+   FLUJO PRINCIPAL
+══════════════════════════════════════════════════ */
+async function startDraw(players){
+  S.busy=true;
+  S.roundNum++;
+  btnDraw.disabled=true;
+  btnNext.disabled=true;
+  champEl.classList.add('hidden');
+  nextRow.classList.add('hidden');
+  selHint.classList.add('hidden');
+
+  // 1. Mezclar con Fisher-Yates
+  const shuffled=shuffle(players);
+
+  // 2. Construir matchups (maneja impar con BYE)
+  S.currentMatchups=buildMatchups(shuffled);
+
+  // 3. Animación bolas + voz narrando nombres
+  await runAnimation(shuffled);
+
+  // 4. Mostrar bracket con tarjetas OCULTAS antes de narrar
+  rTitle.textContent=`RONDA ${S.roundNum}`;
+  rBadge.textContent=roundBadge(S.currentMatchups.length);
+  secResults.classList.remove('hidden');
+  renderBracket(true);   // true = ocultar tarjetas hasta narración
+  setTimeout(()=>secResults.scrollIntoView({behavior:'smooth',block:'start'}),200);
+  await wait(400);
+
+  // 5. Narrar cada llave mientras aparece en pantalla
+  await narrateMatchups(S.currentMatchups);
+
+  const hasNormal=S.currentMatchups.some(m=>!m.isBye);
+  if(hasNormal) selHint.classList.remove('hidden');
+  checkAllPicked();
+
+  S.busy=false;
+  btnDraw.disabled=S.participants.length<2;
+  btnNext.disabled=false;
+
+  setTimeout(()=>secResults.scrollIntoView({behavior:'smooth',block:'start'}),300);
+}
+
+/* ══════════════════════════════════════════════════
+   RESET
+══════════════════════════════════════════════════ */
+function reset(){
+  if(synth) synth.cancel();
+  Object.assign(S,{participants:[],rounds:[],currentMatchups:[],roundNum:0,busy:false});
+  renderPList();
+  secResults.classList.add('hidden');
+  champEl.classList.add('hidden');
+  nextRow.classList.add('hidden');
+  selHint.classList.add('hidden');
+  bracketEl.innerHTML='';
+  $('secInput').scrollIntoView({behavior:'smooth'});
+}
+
+/* ══════════════════════════════════════════════════
+   UTILIDADES
+══════════════════════════════════════════════════ */
+function esc(s=''){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+function shake(el){
+  el.style.animation='none';el.offsetHeight;
+  el.style.animation='shake .35s ease';
+  el.addEventListener('animationend',()=>{el.style.animation='';},{once:true});
+}
+
+/* ══════════════════════════════════════════════════
+   EVENTOS
+══════════════════════════════════════════════════ */
+btnAdd.onclick=()=>{addParticipant(nameInput.value);nameInput.value='';nameInput.focus();};
+nameInput.addEventListener('keydown',e=>{if(e.key==='Enter'){addParticipant(nameInput.value);nameInput.value='';}});
+btnClear.onclick=()=>{S.participants=[];renderPList();};
+btnDraw.onclick=()=>{
+  if(S.participants.length<2||S.busy)return;
+  S.rounds=[];S.roundNum=0;
+  startDraw([...S.participants]);
+};
+btnNext.onclick=()=>{if(!S.busy)nextRound();};
+btnReset.onclick=reset;
+btnVoice.onclick=()=>{
+  S.voiceOn=!S.voiceOn;
+  if(synth) synth.cancel();
+  btnVoice.textContent=S.voiceOn?'🔊 VOZ ON':'🔇 VOZ OFF';
+  btnVoice.className='vbtn '+(S.voiceOn?'on':'off');
+};
+
+/* ══════════════════════════════════════════════════
+   INICIO — equipos de demo
+══════════════════════════════════════════════════ */
+['Real Madrid','Barcelona','Bayern München','Manchester City',
+ 'PSG','Liverpool','Juventus','Atlético Madrid']
+.forEach(t=>S.participants.push(t));
+renderPList();
+</script>
+</body>
+</html>
